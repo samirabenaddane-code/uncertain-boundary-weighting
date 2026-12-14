@@ -1,6 +1,10 @@
 # Down-weighting uncertain boundaries in underwater image segmentation
 
-Code and results for a controlled experiment on the SUIM dataset.
+Draft paper, code, results and trained models for a controlled experiment on the SUIM dataset.
+
+**[Read the draft paper (PDF)](paper/paper.pdf)** · [Download the trained models and images](https://github.com/samirabenaddane-code/uncertain-boundary-weighting/releases/tag/v0.1)
+
+The paper is a draft for proofreading. It has not been peer reviewed.
 
 **Question:** does it help to give uncertain boundary pixels less weight early in training?
 
@@ -29,15 +33,21 @@ The full analysis and its limits are in [analysis/analysis.md](analysis/analysis
 
 | Path | Contents |
 |---|---|
+| `paper/` | Draft paper as PDF, LaTeX and plain text, in a plain article layout |
 | `experiment/` | Training and scoring code used for the final runs |
 | `checks/` | Tests of the losses and metrics, and a check of the uncertainty signal |
-| `data/SUIM/split.json` | The exact image split. Images are not included |
+| `data/SUIM/split.json` | The exact image split. The images are in the release |
 | `data/make_split.py` | Script that made the split |
 | `runs/suim_final_73da56cf3f/` | Scores and training logs for all 40 final runs, and the combined `results.json` |
 | `runs/validation_trials/` | Scores from earlier trials on validation images |
 | `analysis/` | Analysis script, report, table and charts |
 
-The 40 trained models (1.9 GB) are not included because of their size.
+The [v0.1 release](https://github.com/samirabenaddane-code/uncertain-boundary-weighting/releases/tag/v0.1) holds the larger files:
+
+- 40 trained models (`.pt`, 48 MB each, 1.9 GB in total), named by condition and seed
+- `suim_images.zip` (172 MB), the SUIM images and masks used here
+
+`SHA256SUMS.txt` lists a checksum for each of these files.
 
 ## Repeat the analysis
 
@@ -48,10 +58,35 @@ pip install -r requirements.txt
 python analysis/build_analysis.py
 ```
 
+## Score a trained model
+
+Extract `suim_images.zip` into this folder and put the `.pt` file in `runs/suim_final_73da56cf3f/`. Then run this from the repository folder:
+
+```python
+import sys
+sys.path.insert(0, "experiment")
+import torch
+from losses import CONDITIONS
+from main import CFG, evaluate
+from suim_data import CLASSES, find_root, load_split
+from unet import UNet
+
+name, seed = "scheduled_epistemic_downweighting", 0
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+cond = CONDITIONS[name]
+model = UNet(len(CLASSES), CFG["width"], cond["dropout"], bool(cond.get("aleatoric"))).to(device)
+weights = f"runs/suim_final_73da56cf3f/{name}_seed{seed}.pt"
+model.load_state_dict(torch.load(weights, map_location=device, weights_only=True))
+metrics, _ = evaluate(model, load_split(find_root(), "test", CFG["size"], device), CFG)
+print(metrics)  # compare with the matching .json file
+```
+
+Small differences in the last decimals are normal.
+
 ## Repeat the training
 
-1. Get SUIM. These runs used the copy at <https://huggingface.co/datasets/SatwikKambham/suim>. It has 1488 training and validation pairs, fewer than the 1525 reported for the dataset. Its masks are single-channel class numbers from 0 to 7, not RGB.
-2. Arrange the files like this:
+1. Extract `suim_images.zip` from the release into this folder. It holds the copy from <https://huggingface.co/datasets/SatwikKambham/suim>. It has 1488 training and validation pairs, fewer than the 1525 reported for the dataset. Its masks are single-channel class numbers from 0 to 7, not RGB.
+2. The files should end up like this:
 
    ```
    data/SUIM/train_val/images/*.jpg
@@ -86,6 +121,6 @@ The final runs used one laptop RTX 4060 with 8 GB. Keep the `.json` files in `ru
 
 ## Dataset and tools
 
-SUIM comes from Islam et al., "Semantic Segmentation of Underwater Imagery: Dataset and Benchmark", IROS 2020 ([arXiv:2004.01241](https://arxiv.org/abs/2004.01241)). Please cite them if you use the data.
+SUIM comes from Islam et al., "Semantic Segmentation of Underwater Imagery: Dataset and Benchmark", IROS 2020 ([arXiv:2004.01241](https://arxiv.org/abs/2004.01241)). Please cite them if you use the data. The images belong to their creators, not to this project. The licence from the authors' repository is in [data/SUIM/LICENSE-SUIM.txt](data/SUIM/LICENSE-SUIM.txt).
 
-AI tools were used to write the experiment code and analyse the results.
+AI tools were used to write the experiment code, analyse the results and prepare the draft paper.
