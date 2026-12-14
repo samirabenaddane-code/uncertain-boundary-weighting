@@ -1,0 +1,18 @@
+\begin{table}[h]
+\centering
+\caption{SUIM test results (110 images), mean $\pm$ standard deviation over 5 seeds.}
+\begin{tabular}{lrrrr}
+\hline
+Method & Boundary IoU & Mean IoU & ECE & AURC \\
+\hline
+Aleatoric loss & 0.271 $\pm$ 0.004 & 0.651 $\pm$ 0.009 & 0.021 $\pm$ 0.006 & 0.038 $\pm$ 0.003 \\
+Plain U-Net & 0.270 $\pm$ 0.005 & 0.648 $\pm$ 0.009 & 0.024 $\pm$ 0.007 & 0.038 $\pm$ 0.003 \\
+Epistemic up-weighting & 0.252 $\pm$ 0.005 & 0.634 $\pm$ 0.019 & 0.018 $\pm$ 0.006 & 0.039 $\pm$ 0.002 \\
+Dropout U-Net, uniform loss & 0.245 $\pm$ 0.003 & 0.627 $\pm$ 0.018 & 0.021 $\pm$ 0.008 & 0.039 $\pm$ 0.003 \\
+Proposed: scheduled down-weighting & 0.244 $\pm$ 0.004 & 0.626 $\pm$ 0.014 & 0.020 $\pm$ 0.005 & 0.041 $\pm$ 0.002 \\
+Constant down-weighting & 0.240 $\pm$ 0.005 & 0.622 $\pm$ 0.020 & 0.021 $\pm$ 0.005 & 0.041 $\pm$ 0.003 \\
+Distance-based weighting & 0.238 $\pm$ 0.012 & 0.605 $\pm$ 0.044 & 0.022 $\pm$ 0.007 & 0.041 $\pm$ 0.003 \\
+Entropy-based weighting & 0.232 $\pm$ 0.014 & 0.604 $\pm$ 0.058 & 0.023 $\pm$ 0.010 & 0.040 $\pm$ 0.001 \\
+\hline
+\end{tabular}
+\end{table}

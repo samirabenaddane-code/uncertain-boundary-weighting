@@ -1,0 +1,7 @@
+# Versions used for the final runs. The CUDA build of torch came from pytorch.org.
+matplotlib==3.11.2
+numpy==2.5.5
+pillow==13.0.0
+scipy==1.18.1
+torch==2.14.1
+torchvision==0.29.1

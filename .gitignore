@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+*.pt
+*.pth
+*.tmp
+data/SUIM/TEST/
+data/SUIM/train_val/
+data/weights/
+/results.json
